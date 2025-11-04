@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Pattern Generator | DNA • Fractal • Silk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0f2e 50%, #0f1419 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.05;
+            z-index: 0;
+            pointer-events: none;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 40px, #00ff88 40px, #00ff88 41px),
+                repeating-linear-gradient(90deg, transparent, transparent 40px, #ff00ff 40px, #ff00ff 41px);
+            animation: bgMove 30s linear infinite;
+        }
+
+        @keyframes bgMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .main-title {
+            background: linear-gradient(135deg, #00ff88 0%, #00d4ff 50%, #ff00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(0, 255, 136, 0.3);
+        }
+
+        .card {
+            background: rgba(20, 20, 40, 0.85);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 136, 0.1),
+                inset 0 0 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 255, 136, 0.4);
+            box-shadow: 
+                0 0 40px rgba(0, 255, 136, 0.2),
+                inset 0 0 30px rgba(0, 0, 0, 0.3);
+            transform: translateY(-3px);
+        }
+
+        #patternCanvas {
+            background: radial-gradient(circle at center, #0d0d1a 0%, #000000 100%);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 136, 0.2),
+                inset 0 0 50px rgba(0, 0, 0, 0.5);
+            cursor: crosshair;
+        }
+
+        .mode-tab {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .mode-tab.active {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 212, 255, 0.2));
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .mode-tab:hover:not(.active) {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+            transition: all 0.3s ease;
+            color: #0a0a0a;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff00ff 0%, #ff0080 100%);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.4);
+            transition: all 0.3s ease;
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        .hash-output {
+            font-family: 'Roboto Mono', monospace;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .input-field {
+            background: rgba(10, 10, 20, 0.8);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: #e0e0e0;
+            font-family: 'Roboto Mono', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+            background: rgba(10, 10, 20, 0.95);
+        }
+
+        .label-text {
+            color: #00ff88;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .generating {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        /* DNA Color coding */
+        .dna-A { background-color: #00ff88; }
+        .dna-T { background-color: #ff0080; }
+        .dna-C { background-color: #00d4ff; }
+        .dna-G { background-color: #ffaa00; }
+
+        .result-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-success {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+
+        .badge-error {
+            background: rgba(255, 0, 128, 0.2);
+            color: #ff0080;
+            border: 1px solid #ff0080;
+        }
+
+        .badge-info {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-pattern"></div>
+
+    <!-- Main Content -->
+    <div class="relative z-10">
+        <!-- Header -->
+        <header class="text-center py-8 px-4">
+            <h1 class="main-title text-4xl md:text-6xl mb-3 font-black">
+                Bio-Pattern Generator
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-400 font-light">
+                DNA Barcoding • Honeycomb Fractals • Spider Silk Patterns
+            </p>
+        </header>
+
+        <!-- Main Container -->
+        <main class="max-w-7xl mx-auto px-4 py-6">
+            <!-- Mode Selection Tabs -->
+            <div class="card rounded-2xl p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-4 text-center" style="color: #00ff88;">Select Pattern Type</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button class="mode-tab active px-6 py-4 rounded-xl font-semibold text-lg" data-mode="dna" onclick="switchMode('dna')">
+                        🧬 DNA Barcoding
+                    </button>
+                    <button class="mode-tab px-6 py-4 rounded-xl font-semibold text-lg" data-mode="fractal" onclick="switchMode('fractal')">
+                        🔷 Honeycomb Fractal
+                    </button>
+                    <button class="mode-tab px-6 py-4 rounded-xl font-semibold text-lg" data-mode="silk" onclick="switchMode('silk')">
+                        🕸️ Spider Silk
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Input Panel -->
+                <div class="card rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-4" style="color: #00d4ff;">Input Parameters</h3>
+                    
+                    <!-- DNA Barcoding Inputs -->
+                    <div id="dna-inputs" class="input-section">
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">Species Name</label>
+                            <input type="text" id="species-name" class="input-field w-full px-4 py-2 rounded-lg" placeholder="e.g., Homo sapiens">
+                        </div>
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">DNA Mapping (Format: A:XX T:XX C:XX G:XX)</label>
+                            <input type="text" id="dna-mapping" class="input-field w-full px-4 py-2 rounded-lg" placeholder="e.g., A:11 T:00 C:10 G:01" value="A:11 T:00 C:10 G:01">
+                        </div>
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">Sequence Length</label>
+                            <input type="number" id="sequence-length" class="input-field w-full px-4 py-2 rounded-lg" placeholder="20" value="20" min="10" max="100">
+                        </div>
+                    </div>
+
+                    <!-- Honeycomb Fractal Inputs -->
+                    <div id="fractal-inputs" class="input-section hidden">
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">Seal ID / Identifier</label>
+                            <input type="text" id="seal-id" class="input-field w-full px-4 py-2 rounded-lg" placeholder="e.g., SEAL-2025-001">
+                        </div>
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">Fractal Depth (Recursion)</label>
+                            <input type="number" id="fractal-depth" class="input-field w-full px-4 py-2 rounded-lg" placeholder="4" value="4" min="2" max="6">
+                        </div>
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">Hexagon Size (px)</label>
+                            <input type="number" id="hex-size" class="input-field w-full px-4 py-2 rounded-lg" placeholder="40" value="40" min="20" max="80">
+                        </div>
+                    </div>
+
+                    <!-- Spider Silk Inputs -->
+                    <div id="silk-inputs" class="input-section hidden">
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">Thread ID</label>
+                            <input type="text" id="thread-id" class="input-field w-full px-4 py-2 rounded-lg" placeholder="e.g., SILK-THREAD-42">
+                        </div>
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">Thread Density</label>
+                            <input type="number" id="thread-density" class="input-field w-full px-4 py-2 rounded-lg" placeholder="50" value="50" min="20" max="100">
+                        </div>
+                        <div class="mb-4">
+                            <label class="label-text block mb-2">Pattern Complexity</label>
+                            <input type="number" id="silk-complexity" class="input-field w-full px-4 py-2 rounded-lg" placeholder="8" value="8" min="4" max="16">
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col gap-3 mt-6">
+                        <button onclick="generatePattern()" class="btn-primary px-6 py-3 rounded-lg font-bold">
+                            🔬 Generate Pattern
+                        </button>
+                        <button onclick="verifyPattern()" class="btn-secondary px-6 py-3 rounded-lg font-bold">
+                            ✓ Verify Pattern
+                        </button>
+                        <button onclick="reSimulate()" class="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-semibold text-white transition-all">
+                            🔄 Re-Simulate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canvas Panel -->
+                <div class="card rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-4" style="color: #00d4ff;">Pattern Visualization</h3>
+                    <canvas id="patternCanvas" width="600" height="500" class="w-full rounded-xl"></canvas>
+                    
+                    <!-- Pattern Info -->
+                    <div class="mt-4 p-4 rounded-lg" style="background: rgba(0, 0, 0, 0.4);">
+                        <div class="mb-2">
+                            <span class="label-text">Pattern Type:</span>
+                            <span id="current-type" class="ml-2 text-white font-semibold">DNA Barcoding</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="label-text">Status:</span>
+                            <span id="status-badge" class="ml-2 result-badge badge-info">Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="card rounded-2xl p-6 mt-6">
+                <h3 class="text-xl font-bold mb-4" style="color: #00d4ff;">Output & Analysis</h3>
+                
+                <div class="grid md:grid-cols-2 gap-4">
+                    <!-- Hash Output -->
+                    <div>
+                        <label class="label-text block mb-2">Unique Hash ID</label>
+                        <div class="hash-output p-4 rounded-lg break-all text-sm">
+                            <span id="hash-output">Generate a pattern to see hash...</span>
+                        </div>
+                    </div>
+
+                    <!-- Pattern Data -->
+                    <div>
+                        <label class="label-text block mb-2">Pattern Data</label>
+                        <div class="hash-output p-4 rounded-lg break-all text-sm max-h-24 overflow-y-auto">
+                            <span id="pattern-data">Generate a pattern to see data...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database / Verification Results -->
+                <div class="mt-4">
+                    <label class="label-text block mb-2">Verification Results</label>
+                    <div class="p-4 rounded-lg" style="background: rgba(0, 0, 0, 0.4);">
+                        <pre id="verification-output" class="text-sm text-gray-300 whitespace-pre-wrap">No verification performed yet...</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Panel -->
+            <div class="card rounded-2xl p-6 mt-6">
+                <h3 class="text-xl font-bold mb-4" style="color: #00d4ff;">Pattern Database</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="text-left py-2 px-4 label-text">Type</th>
+                                <th class="text-left py-2 px-4 label-text">ID</th>
+                                <th class="text-left py-2 px-4 label-text">Hash</th>
+                                <th class="text-left py-2 px-4 label-text">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="database-table">
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-gray-500">No patterns stored yet...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center py-6 mt-8 text-gray-500 text-sm">
+            <p>&copy; 2025 Bio-Pattern Generator | Advanced Pattern Recognition & Verification System</p>
+        </footer>
+    </div>
+
+    <script>
+        // ==========================================
+        // GLOBAL STATE
+        // ==========================================
+        let currentMode = 'dna';
+        let canvas = document.getElementById('patternCanvas');
+        let ctx = canvas.getContext('2d');
+        let patternDatabase = [];
+        let currentPattern = null;
+
+        // ==========================================
+        // MODE SWITCHING
+        // ==========================================
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // Update tab styling
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+            
+            // Hide all input sections
+            document.querySelectorAll('.input-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show relevant input section
+            if (mode === 'dna') {
+                document.getElementById('dna-inputs').classList.remove('hidden');
+                document.getElementById('current-type').textContent = 'DNA Barcoding';
+            } else if (mode === 'fractal') {
+                document.getElementById('fractal-inputs').classList.remove('hidden');
+                document.getElementById('current-type').textContent = 'Honeycomb Fractal';
+            } else if (mode === 'silk') {
+                document.getElementById('silk-inputs').classList.remove('hidden');
+                document.getElementById('current-type').textContent = 'Spider Silk Pattern';
+            }
+            
+            // Clear canvas
+            clearCanvas();
+        }
+
+        // ==========================================
+        // CANVAS UTILITIES
+        // ==========================================
+        function clearCanvas() {
+            ctx.fillStyle = '#0d0d1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // ==========================================
+        // HASHING FUNCTION
+        // ==========================================
+        function generateHash(data) {
+            const str = JSON.stringify(data) + Date.now();
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            
+            // Convert to hex and make it look more like SHA-256
+            const hashStr = Math.abs(hash).toString(16).padStart(16, '0');
+            const timestamp = Date.now().toString(16);
+            const random = Math.random().toString(16).substring(2, 18);
+            
+            return (hashStr + timestamp + random).substring(0, 64).toUpperCase();
+        }
+
+        // ==========================================
+        // DNA BARCODING ALGORITHM
+        // ==========================================
+        class DNABarcoding {
+            constructor(speciesName, mapping, length) {
+                this.speciesName = speciesName;
+                this.mapping = this.parseMapping(mapping);
+                this.length = length;
+                this.sequence = '';
+                this.binaryData = '';
+            }
+
+            parseMapping(mappingStr) {
+                const mapping = {};
+                const parts = mappingStr.toUpperCase().split(' ');
+                
+                parts.forEach(part => {
+                    const [base, code] = part.split(':');
+                    if (base && code) {
+                        mapping[base.trim()] = code.trim();
+                    }
+                });
+                
+                // Default mapping if not complete
+                if (!mapping['A']) mapping['A'] = '11';
+                if (!mapping['T']) mapping['T'] = '00';
+                if (!mapping['C']) mapping['C'] = '10';
+                if (!mapping['G']) mapping['G'] = '01';
+                
+                return mapping;
+            }
+
+            generateSequence() {
+                // Convert species name to binary
+                let binary = '';
+                for (let i = 0; i < this.speciesName.length; i++) {
+                    const charCode = this.speciesName.charCodeAt(i);
+                    binary += charCode.toString(2).padStart(8, '0');
+                }
+                
+                this.binaryData = binary;
+                
+                // Convert binary to DNA sequence using mapping
+                const reverseMapping = {
+                    [this.mapping['A']]: 'A',
+                    [this.mapping['T']]: 'T',
+                    [this.mapping['C']]: 'C',
+                    [this.mapping['G']]: 'G'
+                };
+                
+                this.sequence = '';
+                for (let i = 0; i < binary.length && this.sequence.length < this.length; i += 2) {
+                    const pair = binary.substr(i, 2);
+                    const base = reverseMapping[pair] || 'A';
+                    this.sequence += base;
+                }
+                
+                // Pad if needed
+                while (this.sequence.length < this.length) {
+                    this.sequence += 'A';
+                }
+                
+                return this.sequence.substring(0, this.length);
+            }
+
+            visualize() {
+                clearCanvas();
+                
+                const blockWidth = canvas.width / this.sequence.length;
+                const blockHeight = 60;
+                const startY = (canvas.height - blockHeight * 4) / 2;
+                
+                // Color mapping
+                const colors = {
+                    'A': '#00ff88',
+                    'T': '#ff0080',
+                    'C': '#00d4ff',
+                    'G': '#ffaa00'
+                };
+                
+                // Draw sequence
+                for (let i = 0; i < this.sequence.length; i++) {
+                    const base = this.sequence[i];
+                    const x = i * blockWidth;
+                    const y = startY;
+                    
+                    // Draw block
+                    ctx.fillStyle = colors[base];
+                    ctx.fillRect(x, y, blockWidth - 2, blockHeight);
+                    
+                    // Add glow
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = colors[base];
+                    ctx.fillRect(x, y, blockWidth - 2, blockHeight);
+                    ctx.shadowBlur = 0;
+                    
+                    // Draw base letter
+                    ctx.fillStyle = '#000';
+                    ctx.font = 'bold 20px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(base, x + blockWidth / 2, y + blockHeight / 2);
+                }
+                
+                // Draw binary representation below
+                ctx.fillStyle = '#00d4ff';
+                ctx.font = '12px Roboto Mono';
+                ctx.textAlign = 'left';
+                ctx.fillText('Binary: ' + this.binaryData.substring(0, 64) + '...', 20, startY + blockHeight + 40);
+                
+                // Draw legend
+                const legendY = startY + blockHeight + 80;
+                const legendItems = [
+                    { base: 'A', code: this.mapping['A'], color: colors['A'] },
+                    { base: 'T', code: this.mapping['T'], color: colors['T'] },
+                    { base: 'C', code: this.mapping['C'], color: colors['C'] },
+                    { base: 'G', code: this.mapping['G'], color: colors['G'] }
+                ];
+                
+                legendItems.forEach((item, idx) => {
+                    const x = 20 + idx * 140;
+                    ctx.fillStyle = item.color;
+                    ctx.fillRect(x, legendY, 30, 30);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 14px Orbitron';
+                    ctx.fillText(`${item.base}:${item.code}`, x + 40, legendY + 20);
+                });
+            }
+
+            getData() {
+                return {
+                    species: this.speciesName,
+                    sequence: this.sequence,
+                    binary: this.binaryData,
+                    mapping: this.mapping
+                };
+            }
+        }
+
+        // ==========================================
+        // HONEYCOMB FRACTAL ALGORITHM
+        // ==========================================
+        class HoneycombFractal {
+            constructor(sealId, depth, hexSize) {
+                this.sealId = sealId;
+                this.depth = depth;
+                this.hexSize = hexSize;
+                this.seed = this.generateSeed();
+            }
+
+            generateSeed() {
+                let seed = 0;
+                for (let i = 0; i < this.sealId.length; i++) {
+                    seed += this.sealId.charCodeAt(i) * (i + 1);
+                }
+                return seed;
+            }
+
+            random() {
+                this.seed = (this.seed * 9301 + 49297) % 233280;
+                return this.seed / 233280;
+            }
+
+            drawHexagon(x, y, size, rotation = 0) {
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const angle = (Math.PI / 3) * i + rotation;
+                    const hx = x + size * Math.cos(angle);
+                    const hy = y + size * Math.sin(angle);
+                    if (i === 0) {
+                        ctx.moveTo(hx, hy);
+                    } else {
+                        ctx.lineTo(hx, hy);
+                    }
+                }
+                ctx.closePath();
+            }
+
+            drawFractalHoneycomb(x, y, size, depth, maxDepth, rotation) {
+                if (depth > maxDepth || size < 3) return;
+
+                const hue1 = 150 + this.random() * 30; // Green range
+                const hue2 = 180 + this.random() * 40; // Cyan range
+                const hue3 = 300 + this.random() * 40; // Magenta range
+                
+                const colorPalette = [
+                    `hsla(${hue1}, 80%, 60%, ${0.4 + depth * 0.1})`,
+                    `hsla(${hue2}, 75%, 55%, ${0.4 + depth * 0.1})`,
+                    `hsla(${hue3}, 70%, 65%, ${0.4 + depth * 0.1})`
+                ];
+
+                this.drawHexagon(x, y, size, rotation);
+                
+                const colorIndex = Math.floor(this.random() * colorPalette.length);
+                ctx.strokeStyle = colorPalette[colorIndex];
+                ctx.lineWidth = 2 - depth * 0.3;
+                ctx.stroke();
+
+                if (depth < 3) {
+                    ctx.shadowBlur = 12 - depth * 3;
+                    ctx.shadowColor = colorPalette[colorIndex];
+                }
+
+                if (this.random() > 0.5) {
+                    const gradient = ctx.createRadialGradient(x, y, 0, x, y, size);
+                    gradient.addColorStop(0, colorPalette[colorIndex]);
+                    gradient.addColorStop(1, 'transparent');
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                }
+
+                ctx.shadowBlur = 0;
+
+                const newSize = size * (0.35 + this.random() * 0.15);
+                const distance = size * 1.4;
+                const numHexagons = 3 + Math.floor(this.random() * 3);
+
+                for (let i = 0; i < numHexagons; i++) {
+                    const angle = (Math.PI * 2 / 6) * i + rotation;
+                    const nx = x + distance * Math.cos(angle);
+                    const ny = y + distance * Math.sin(angle);
+                    
+                    if (this.random() > 0.3) {
+                        this.drawFractalHoneycomb(
+                            nx, ny, newSize,
+                            depth + 1, maxDepth,
+                            rotation + this.random() * Math.PI / 6
+                        );
+                    }
+                }
+            }
+
+            visualize() {
+                clearCanvas();
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                // Draw outer ring
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 240, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(0, 255, 136, 0.2)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Draw fractal
+                this.drawFractalHoneycomb(
+                    centerX, centerY,
+                    this.hexSize,
+                    0, this.depth,
+                    this.random() * Math.PI
+                );
+                
+                // Draw seal ID
+                ctx.fillStyle = '#00ff88';
+                ctx.font = 'bold 16px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.sealId, centerX, canvas.height - 30);
+            }
+
+            getData() {
+                return {
+                    sealId: this.sealId,
+                    depth: this.depth,
+                    hexSize: this.hexSize,
+                    seed: this.seed
+                };
+            }
+        }
+
+        // ==========================================
+        // SPIDER SILK ALGORITHM
+        // ==========================================
+        class SpiderSilk {
+            constructor(threadId, density, complexity) {
+                this.threadId = threadId;
+                this.density = density;
+                this.complexity = complexity;
+                this.seed = this.generateSeed();
+                this.threads = [];
+            }
+
+            generateSeed() {
+                let seed = 0;
+                for (let i = 0; i < this.threadId.length; i++) {
+                    seed += this.threadId.charCodeAt(i) * (i + 1);
+                }
+                return seed;
+            }
+
+            random() {
+                this.seed = (this.seed * 9301 + 49297) % 233280;
+                return this.seed / 233280;
+            }
+
+            generateThreads() {
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                this.threads = [];
+                
+                // Generate radial threads
+                for (let i = 0; i < this.complexity; i++) {
+                    const angle = (Math.PI * 2 / this.complexity) * i;
+                    const length = 180 + this.random() * 60;
+                    const endX = centerX + Math.cos(angle) * length;
+                    const endY = centerY + Math.sin(angle) * length;
+                    
+                    this.threads.push({
+                        type: 'radial',
+                        x1: centerX,
+                        y1: centerY,
+                        x2: endX,
+                        y2: endY,
+                        angle: angle
+                    });
+                }
+                
+                // Generate spiral threads
+                const spirals = Math.floor(this.density / 10);
+                for (let s = 0; s < spirals; s++) {
+                    const radius = 40 + s * (180 / spirals);
+                    const points = [];
+                    
+                    for (let i = 0; i < this.complexity; i++) {
+                        const angle = (Math.PI * 2 / this.complexity) * i;
+                        const variance = this.random() * 20 - 10;
+                        const x = centerX + Math.cos(angle) * (radius + variance);
+                        const y = centerY + Math.sin(angle) * (radius + variance);
+                        points.push({ x, y });
+                    }
+                    
+                    // Close the spiral
+                    points.push(points[0]);
+                    
+                    this.threads.push({
+                        type: 'spiral',
+                        points: points,
+                        radius: radius
+                    });
+                }
+            }
+
+            visualize() {
+                clearCanvas();
+                
+                this.generateThreads();
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                // Draw radial threads
+                this.threads.filter(t => t.type === 'radial').forEach(thread => {
+                    ctx.beginPath();
+                    ctx.moveTo(thread.x1, thread.y1);
+                    ctx.lineTo(thread.x2, thread.y2);
+                    ctx.strokeStyle = 'rgba(0, 255, 136, 0.4)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                    
+                    // Add glow
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#00ff88';
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                });
+                
+                // Draw spiral threads
+                this.threads.filter(t => t.type === 'spiral').forEach(thread => {
+                    ctx.beginPath();
+                    thread.points.forEach((point, idx) => {
+                        if (idx === 0) {
+                            ctx.moveTo(point.x, point.y);
+                        } else {
+                            ctx.lineTo(point.x, point.y);
+                        }
+                    });
+                    
+                    const opacity = 0.3 + (thread.radius / 220) * 0.4;
+                    ctx.strokeStyle = `rgba(0, 212, 255, ${opacity})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    
+                    ctx.shadowBlur = 6;
+                    ctx.shadowColor = '#00d4ff';
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                });
+                
+                // Draw anchor points (decorative)
+                this.threads.filter(t => t.type === 'radial').forEach(thread => {
+                    ctx.beginPath();
+                    ctx.arc(thread.x2, thread.y2, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ff00ff';
+                    ctx.fill();
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#ff00ff';
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+                
+                // Draw center
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#00ff88';
+                ctx.fill();
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#00ff88';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // Draw thread ID
+                ctx.fillStyle = '#00d4ff';
+                ctx.font = 'bold 16px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.threadId, centerX, canvas.height - 30);
+            }
+
+            getData() {
+                return {
+                    threadId: this.threadId,
+                    density: this.density,
+                    complexity: this.complexity,
+                    threadCount: this.threads.length,
+                    seed: this.seed
+                };
+            }
+        }
+
+        // ==========================================
+        // MAIN PATTERN GENERATION
+        // ==========================================
+        function generatePattern() {
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.className = 'result-badge badge-info generating';
+            statusBadge.textContent = 'Generating...';
+            
+            setTimeout(() => {
+                try {
+                    if (currentMode === 'dna') {
+                        const speciesName = document.getElementById('species-name').value || 'Unknown Species';
+                        const mapping = document.getElementById('dna-mapping').value;
+                        const length = parseInt(document.getElementById('sequence-length').value) || 20;
+                        
+                        const dna = new DNABarcoding(speciesName, mapping, length);
+                        dna.generateSequence();
+                        dna.visualize();
+                        
+                        currentPattern = {
+                            type: 'DNA',
+                            id: speciesName,
+                            data: dna.getData(),
+                            hash: generateHash(dna.getData()),
+                            timestamp: new Date().toISOString()
+                        };
+                        
+                        document.getElementById('pattern-data').textContent = dna.sequence;
+                        
+                    } else if (currentMode === 'fractal') {
+                        const sealId = document.getElementById('seal-id').value || 'SEAL-DEFAULT';
+                        const depth = parseInt(document.getElementById('fractal-depth').value) || 4;
+                        const hexSize = parseInt(document.getElementById('hex-size').value) || 40;
+                        
+                        const fractal = new HoneycombFractal(sealId, depth, hexSize);
+                        fractal.visualize();
+                        
+                        currentPattern = {
+                            type: 'Fractal',
+                            id: sealId,
+                            data: fractal.getData(),
+                            hash: generateHash(fractal.getData()),
+                            timestamp: new Date().toISOString()
+                        };
+                        
+                        document.getElementById('pattern-data').textContent = `Depth: ${depth}, Hex Size: ${hexSize}, Seed: ${fractal.seed}`;
+                        
+                    } else if (currentMode === 'silk') {
+                        const threadId = document.getElementById('thread-id').value || 'SILK-DEFAULT';
+                        const density = parseInt(document.getElementById('thread-density').value) || 50;
+                        const complexity = parseInt(document.getElementById('silk-complexity').value) || 8;
+                        
+                        const silk = new SpiderSilk(threadId, density, complexity);
+                        silk.visualize();
+                        
+                        currentPattern = {
+                            type: 'Silk',
+                            id: threadId,
+                            data: silk.getData(),
+                            hash: generateHash(silk.getData()),
+                            timestamp: new Date().toISOString()
+                        };
+                        
+                        document.getElementById('pattern-data').textContent = `Threads: ${silk.threads.length}, Density: ${density}, Complexity: ${complexity}`;
+                    }
+                    
+                    // Update hash output
+                    document.getElementById('hash-output').textContent = currentPattern.hash;
+                    
+                    // Add to database
+                    patternDatabase.push(currentPattern);
+                    updateDatabaseTable();
+                    
+                    // Update status
+                    statusBadge.className = 'result-badge badge-success';
+                    statusBadge.textContent = 'Generated';
+                    
+                } catch (error) {
+                    statusBadge.className = 'result-badge badge-error';
+                    statusBadge.textContent = 'Error';
+                    console.error('Generation error:', error);
+                }
+            }, 100);
+        }
+
+        // ==========================================
+        // VERIFICATION
+        // ==========================================
+        function verifyPattern() {
+            if (!currentPattern) {
+                document.getElementById('verification-output').textContent = 'No pattern to verify. Generate a pattern first.';
+                return;
+            }
+            
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.className = 'result-badge badge-info generating';
+            statusBadge.textContent = 'Verifying...';
+            
+            setTimeout(() => {
+                // Check if hash exists in database
+                const matches = patternDatabase.filter(p => p.hash === currentPattern.hash);
+                const uniqueCheck = matches.length === 1;
+                
+                // Recalculate hash to verify integrity
+                const recalculatedHash = generateHash(currentPattern.data);
+                const integrityCheck = recalculatedHash === currentPattern.hash;
+                
+                let result = `=== VERIFICATION REPORT ===\n\n`;
+                result += `Pattern Type: ${currentPattern.type}\n`;
+                result += `Pattern ID: ${currentPattern.id}\n`;
+                result += `Hash: ${currentPattern.hash}\n`;
+                result += `Timestamp: ${currentPattern.timestamp}\n\n`;
+                result += `--- Checks ---\n`;
+                result += `Uniqueness: ${uniqueCheck ? '✓ UNIQUE' : '✗ DUPLICATE'}\n`;
+                result += `Integrity: ${integrityCheck ? '✓ INTACT' : '✗ TAMPERED'}\n`;
+                result += `Database Matches: ${matches.length}\n\n`;
+                
+                if (currentMode === 'dna') {
+                    result += `--- DNA Analysis ---\n`;
+                    result += `Species: ${currentPattern.data.species}\n`;
+                    result += `Sequence: ${currentPattern.data.sequence}\n`;
+                    result += `Length: ${currentPattern.data.sequence.length} bases\n`;
+                } else if (currentMode === 'fractal') {
+                    result += `--- Fractal Analysis ---\n`;
+                    result += `Depth: ${currentPattern.data.depth}\n`;
+                    result += `Hex Size: ${currentPattern.data.hexSize}px\n`;
+                    result += `Seed: ${currentPattern.data.seed}\n`;
+                } else if (currentMode === 'silk') {
+                    result += `--- Silk Analysis ---\n`;
+                    result += `Thread Count: ${currentPattern.data.threadCount}\n`;
+                    result += `Density: ${currentPattern.data.density}\n`;
+                    result += `Complexity: ${currentPattern.data.complexity}\n`;
+                }
+                
+                result += `\nVerification Status: ${uniqueCheck && integrityCheck ? '✓ VERIFIED' : '✗ FAILED'}`;
+                
+                document.getElementById('verification-output').textContent = result;
+                
+                statusBadge.className = uniqueCheck && integrityCheck ? 'result-badge badge-success' : 'result-badge badge-error';
+                statusBadge.textContent = uniqueCheck && integrityCheck ? 'Verified' : 'Failed';
+            }, 500);
+        }
+
+        // ==========================================
+        // RE-SIMULATION
+        // ==========================================
+        function reSimulate() {
+            if (!currentPattern) {
+                alert('No pattern to re-simulate. Generate a pattern first.');
+                return;
+            }
+            
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.className = 'result-badge badge-info generating';
+            statusBadge.textContent = 'Re-Simulating...';
+            
+            setTimeout(() => {
+                generatePattern();
+            }, 300);
+        }
+
+        // ==========================================
+        // DATABASE TABLE UPDATE
+        // ==========================================
+        function updateDatabaseTable() {
+            const tbody = document.getElementById('database-table');
+            
+            if (patternDatabase.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-gray-500">No patterns stored yet...</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            
+            // Show last 10 entries
+            const recentPatterns = patternDatabase.slice(-10).reverse();
+            
+            recentPatterns.forEach(pattern => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-800 hover:bg-gray-800/50';
+                row.innerHTML = `
+                    <td class="py-2 px-4">
+                        <span class="inline-block px-2 py-1 rounded text-xs font-semibold" style="background: rgba(0, 255, 136, 0.2); color: #00ff88;">
+                            ${pattern.type}
+                        </span>
+                    </td>
+                    <td class="py-2 px-4 font-mono text-xs">${pattern.id}</td>
+                    <td class="py-2 px-4 font-mono text-xs text-cyan-400">${pattern.hash.substring(0, 16)}...</td>
+                    <td class="py-2 px-4 text-xs text-gray-400">${new Date(pattern.timestamp).toLocaleString()}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.onload = function() {
+            clearCanvas();
+            
+            // Draw welcome message
+            ctx.fillStyle = '#00ff88';
+            ctx.font = 'bold 24px Orbitron';
+            ctx.textAlign = 'center';
+            ctx.fillText('Bio-Pattern Generator', canvas.width / 2, canvas.height / 2 - 20);
+            
+            ctx.fillStyle = '#00d4ff';
+            ctx.font = '16px Poppins';
+            ctx.fillText('Select a mode and generate your first pattern', canvas.width / 2, canvas.height / 2 + 20);
+        };
+    </script>
+</body>
+</html>
